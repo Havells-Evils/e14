@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Immersive Culinary Experience</title>
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      color: #2c2c2c;
+      background-color: #faf7f2;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+    }
+
+    /* Cinematic Intro Overlay */
+    #intro-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 1.5s ease, visibility 1.5s ease;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: none;
+    }
+
+    #intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .intro-content {
+      text-align: center;
+      color: #e6d8c3;
+      animation: fadeInUp 2s ease-out forwards;
+    }
+
+    .intro-content h1 {
+      font-size: clamp(2rem, 8vw, 5rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      background: linear-gradient(45deg, #e6d8c3, #c7b69a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro-content p {
+      font-size: 1.2rem;
+      font-weight: 300;
+      letter-spacing: 4px;
+      color: #c7b69a;
+    }
+
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Floating Navigation */
+    #floating-nav {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 500;
+      display: flex;
+      gap: 15px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      padding: 12px 24px;
+      border-radius: 50px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      opacity: 0;
+      transform: translateY(-20px);
+      pointer-events: none;
+    }
+
+    #floating-nav.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-icon {
+      color: #3e3e3e;
+      font-size: 1.2rem;
+      transition: color 0.3s;
+      cursor: pointer;
+    }
+
+    .nav-icon:hover {
+      color: #b68b6e;
+    }
+
+    /* Sections */
+    section {
+      position: relative;
+      padding: 80px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .full-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bg-dark {
+      background-color: #2c2c2c;
+      color: #f0e9dd;
+    }
+
+    .bg-light {
+      background-color: #faf7f2;
+      color: #2c2c2c;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.8rem;
+      margin-bottom: 60px;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      width: 80px;
+      height: 3px;
+      background: #b68b6e;
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* Home Section */
+    #home {
+      background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80') center/cover fixed no-repeat;
+      color: white;
+      text-align: center;
+    }
+
+    .home-content h2 {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      animation: fadeIn 2s;
+    }
+
+    .home-content p {
+      font-size: 1.3rem;
+      max-width: 700px;
+      margin: 0 auto;
+      font-weight: 300;
+    }
+
+    /* Flavor Discovery (Ingredients) */
+    .ingredient-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .ingredient-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .ingredient-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    .ingredient-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .ingredient-info {
+      padding: 20px;
+    }
+
+    .ingredient-info h3 {
+      margin-bottom: 10px;
+      color: #b68b6e;
+    }
+
+    .ingredient-info p {
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .ingredient-hover {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+      padding: 20px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .ingredient-card:hover .ingredient-hover {
+      opacity: 1;
+    }
+
+    /* Menu Section */
+    .menu-categories {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 50px;
+    }
+
+    .category-btn {
+      background: transparent;
+      border: 1px solid #b68b6e;
+      padding: 10px 24px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      color: #2c2c2c;
+    }
+
+    .category-btn.active, .category-btn:hover {
+      background: #b68b6e;
+      color: white;
+    }
+
+    .dishes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+    }
+
+    .dish-card {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      transition: transform 0.3s;
+    }
+
+    .dish-card:hover {
+      transform: scale(1.02);
+    }
+
+    .dish-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .dish-details {
+      padding: 20px;
+    }
+
+    .dish-details h4 {
+      font-size: 1.3rem;
+      margin-bottom: 5px;
+    }
+
+    .dish-details p {
+      font-size: 0.9rem;
+      color: #777;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-weight: 700;
+      color: #b68b6e;
+    }
+
+    /* Chef Spotlight */
+    .chef-container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 50px;
+    }
+
+    .chef-image {
+      flex: 1 1 300px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+    }
+
+    .chef-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chef-bio {
+      flex: 2 1 400px;
+    }
+
+    .chef-bio h3 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      color: #b68b6e;
+    }
+
+    .chef-bio .role {
+      font-weight: 600;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+
+    /* Atmosphere Gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      height: 250px;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.1);
+    }
+
+    /* Guest Stories */
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+    }
+
+    .story-card {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      position: relative;
+    }
+
+    .story-card i {
+      color: #b68b6e;
+      font-size: 2rem;
+      margin-bottom: 15px;
+    }
+
+    .story-card p {
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+
+    .guest-name {
+      font-weight: 700;
+      color: #b68b6e;
+    }
+
+    /* Reservation Form */
+    .reservation-form {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-family: inherit;
+    }
+
+    .btn {
+      background: #b68b6e;
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+      width: 100%;
+      font-size: 1rem;
+    }
+
+    .btn:hover {
+      background: #8f6b51;
+    }
+
+    /* Contact Section */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+    }
+
+    .contact-item {
+      text-align: center;
+    }
+
+    .contact-item i {
+      font-size: 2.5rem;
+      color: #b68b6e;
+      margin-bottom: 20px;
+    }
+
+    .map-placeholder {
+      background: #ddd;
+      height: 300px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      margin-top: 30px;
+    }
+
+    /* Social */
+    .social-feed {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    .social-post {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .social-post img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .social-post i {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      color: white;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    }
+
+    /* Footer */
+    footer {
+      background: #1a1a1a;
+      color: #aaa;
+      padding: 60px 20px 30px;
+    }
+
+    .footer-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 40px;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: #e6d8c3;
+    }
+
+    .footer-links a {
+      color: #aaa;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 10px;
+      transition: color 0.3s;
+    }
+
+    .footer-links a:hover {
+      color: #b68b6e;
+    }
+
+    .newsletter input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    .copyright {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #333;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .section-title { font-size: 2rem; }
+      .home-content h2 { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Cinematic Intro Overlay -->
+  <div id="intro-overlay">
+    <div class="intro-content">
+      <h1>Welcome to a Place<br>Where Taste Becomes an Experience</h1>
+      <p>— Immerse yourself —</p>
+    </div>
+  </div>
+
+  <!-- Floating Navigation -->
+  <div id="floating-nav">
+    <i class="fas fa-home nav-icon" data-target="home"></i>
+    <i class="fas fa-leaf nav-icon" data-target="ingredients"></i>
+    <i class="fas fa-utensils nav-icon" data-target="menu"></i>
+    <i class="fas fa-user-chef nav-icon" data-target="chef"></i>
+    <i class="fas fa-images nav-icon" data-target="atmosphere"></i>
+    <i class="fas fa-star nav-icon" data-target="stories"></i>
+    <i class="fas fa-calendar-alt nav-icon" data-target="reservation"></i>
+    <i class="fas fa-map-marker-alt nav-icon" data-target="contact"></i>
+  </div>
+
+  <!-- Home Section -->
+  <section id="home" class="full-screen">
+    <div class="home-content">
+      <h2>ARTISAN CUISINE</h2>
+      <p>Where every ingredient tells a story, and every dish is a journey. Welcome to a sanctuary of flavor, crafted with passion and served with warmth.</p>
+    </div>
+  </section>
+
+  <!-- Flavor Discovery / Ingredients -->
+  <section id="ingredients" class="bg-light">
+    <h2 class="section-title">Ingredient Origins</h2>
+    <div class="ingredient-grid">
+      <div class="ingredient-card">
+        <img src="https://images.unsplash.com/photo-1597362921503-eeae7035ecf4?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Heirloom Tomatoes">
+        <div class="ingredient-info">
+          <h3>Heirloom Tomatoes</h3>
+          <p>Puglia, Italy</p>
+        </div>
+        <div class="ingredient-hover">
+          <h4>Heirloom Tomatoes</h4>
+          <p>Sun-drenched and hand-picked from small family farms. Featured in our Caprese and Burrata dishes.</p>
+          <p><em>Why: Sweet acidity and vibrant color.</em></p>
+        </div>
+      </div>
+      <div class="ingredient-card">
+        <img src="https://images.unsplash.com/photo-1589923188658-268c60b1a151?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Wild Salmon">
+        <div class="ingredient-info">
+          <h3>Wild Salmon</h3>
+          <p>Norwegian Fjords</p>
+        </div>
+        <div class="ingredient-hover">
+          <h4>Wild Salmon</h4>
+          <p>Sustainably caught, rich in omega-3. Our signature main course features a citrus glaze.</p>
+          <p><em>Why: Pristine quality and buttery texture.</em></p>
+        </div>
+      </div>
+      <div class="ingredient-card">
+        <img src="https://images.unsplash.com/photo-1626178793922-3b1c2e3a0a7f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Truffles">
+        <div class="ingredient-info">
+          <h3>Black Truffles</h3>
+          <p>Périgord, France</p>
+        </div>
+        <div class="ingredient-hover">
+          <h4>Black Truffles</h4>
+          <p>Hand-harvested with trained dogs. Shaved fresh over our pasta and risotto.</p>
+          <p><em>Why: Earthy aroma that elevates every dish.</em></p>
+        </div>
+      </div>
+      <div class="ingredient-card">
+        <img src="https://images.unsplash.com/photo-1589881137559-3e3a7c1e4c1e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Olive Oil">
+        <div class="ingredient-info">
+          <h3>Extra Virgin Olive Oil</h3>
+          <p>Tuscany, Italy</p>
+        </div>
+        <div class="ingredient-hover">
+          <h4>Extra Virgin Olive Oil</h4>
+          <p>First cold press, from century-old groves. Used in dressings and finishing.</p>
+          <p><em>Why: Fruity and peppery notes.</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Culinary Menu Experience -->
+  <section id="menu" class="bg-dark">
+    <h2 class="section-title" style="color:#f0e9dd;">Culinary Journey</h2>
+    <div class="menu-categories">
+      <button class="category-btn active" data-category="all">All</button>
+      <button class="category-btn" data-category="beginnings">Light Beginnings</button>
+      <button class="category-btn" data-category="mains">Crafted Mains</button>
+      <button class="category-btn" data-category="desserts">Sweet Endings</button>
+    </div>
+    <div class="dishes-grid" id="dishes-grid">
+      <!-- Dishes will be populated via JS -->
+    </div>
+  </section>
+
+  <!-- Chef Spotlight -->
+  <section id="chef" class="bg-light">
+    <h2 class="section-title">Chef's Table</h2>
+    <div class="chef-container">
+      <div class="chef-image">
+        <img src="https://images.unsplash.com/photo-1583394293214-28ded15ee548?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Chef Maria Bellucci">
+      </div>
+      <div class="chef-bio">
+        <h3>Maria Bellucci</h3>
+        <p class="role">Executive Chef & Founder</p>
+        <p>Maria’s culinary philosophy is rooted in her childhood in Tuscany, where she learned to respect simple ingredients. After training in Paris and Tokyo, she returned to create a dining experience that bridges tradition and innovation. “Cooking is an act of love – we must tell the story of each ingredient on the plate.”</p>
+        <p>Signature style: bold yet balanced flavors, artful plating, and a deep connection to local farmers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dining Atmosphere -->
+  <section id="atmosphere" class="bg-dark">
+    <h2 class="section-title" style="color:#f0e9dd;">The Space</h2>
+    <div class="gallery">
+      <div class="gallery-item"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Dining Room"></div>
+      <div class="gallery-item"><img src="https://images.unsplash.com/photo-1552566624-52f8b3c8b6b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Private Table"></div>
+      <div class="gallery-item"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Outdoor Terrace"></div>
+      <div class="gallery-item"><img src="https://images.unsplash.com/photo-1551632436-cbf8dd35adfa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Open Kitchen"></div>
+    </div>
+  </section>
+
+  <!-- Guest Stories -->
+  <section id="stories" class="bg-light">
+    <h2 class="section-title">Guest Chronicles</h2>
+    <div class="stories-grid">
+      <div class="story-card">
+        <i class="fas fa-quote-left"></i>
+        <p>“We celebrated our 10th anniversary here. The chef sent out a complimentary amuse-bouche, and the staff made us feel like royalty. The wild salmon was unforgettable.”</p>
+        <span class="guest-name">— Elena & Marco</span>
+      </div>
+      <div class="story-card">
+        <i class="fas fa-quote-left"></i>
+        <p>“A solo dinner turned into a conversation with the sommelier. I discovered wines I never knew existed. The atmosphere is so warm, I didn’t want to leave.”</p>
+        <span class="guest-name">— David, food blogger</span>
+      </div>
+      <div class="story-card">
+        <i class="fas fa-quote-left"></i>
+        <p>“Brought clients for a business dinner. The private dining room was perfect, and every dish impressed. They’re still talking about the truffle risotto.”</p>
+        <span class="guest-name">— Priya, corporate event</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reservation -->
+  <section id="reservation" class="bg-dark">
+    <h2 class="section-title" style="color:#f0e9dd;">Secure Your Table</h2>
+    <div class="reservation-form">
+      <form id="reservationForm">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" required>
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <select required>
+            <option>6:00 PM</option>
+            <option>6:30 PM</option>
+            <option>7:00 PM</option>
+            <option>7:30 PM</option>
+            <option>8:00 PM</option>
+            <option>8:30 PM</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Guests</label>
+          <select required>
+            <option>1 guest</option>
+            <option>2 guests</option>
+            <option>3 guests</option>
+            <option>4 guests</option>
+            <option>5 guests</option>
+            <option>6+ guests</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Seating Preference</label>
+          <select>
+            <option>Indoor</option>
+            <option>Outdoor (weather permitting)</option>
+            <option>No preference</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Special Requests</label>
+          <textarea rows="3" placeholder="Allergies, celebrations..."></textarea>
+        </div>
+        <button type="submit" class="btn">Request Reservation</button>
+        <p style="text-align:center; margin-top:15px; font-size:0.9rem; color:#aaa;">We'll confirm within 2 hours.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Events & Private Dining -->
+  <section id="events" class="bg-light">
+    <h2 class="section-title">Private Gatherings</h2>
+    <div style="display:flex; flex-wrap:wrap; gap:30px; align-items:center;">
+      <div style="flex:1; min-width:250px;">
+        <img src="https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Private dining" style="width:100%; border-radius:10px;">
+      </div>
+      <div style="flex:2;">
+        <h3 style="font-size:2rem; color:#b68b6e;">Celebrate With Us</h3>
+        <p>From intimate birthdays to corporate galas, our private dining room and terrace can accommodate up to 50 guests. Choose from curated menus, personalized service, and a dedicated event coordinator.</p>
+        <p><i class="fas fa-phone-alt"></i> Call us at (555) 123-4567 or use the contact form below to inquire.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & Location -->
+  <section id="contact" class="bg-dark">
+    <h2 class="section-title" style="color:#f0e9dd;">Find Us</h2>
+    <div class="contact-grid">
+      <div class="contact-item">
+        <i class="fas fa-map-pin"></i>
+        <h4>Address</h4>
+        <p>123 Gastronomy Lane<br>San Francisco, CA 94102</p>
+      </div>
+      <div class="contact-item">
+        <i class="fas fa-phone"></i>
+        <h4>Phone</h4>
+        <p>(555) 123-4567</p>
+      </div>
+      <div class="contact-item">
+        <i class="fas fa-envelope"></i>
+        <h4>Email</h4>
+        <p>reservations@immersiveculinary.com</p>
+      </div>
+    </div>
+    <div class="map-placeholder">
+      <i class="fas fa-map-marked-alt" style="font-size:3rem; margin-right:10px;"></i> Interactive Map Loading...
+    </div>
+  </section>
+
+  <!-- Social Connection -->
+  <section id="social" class="bg-light">
+    <h2 class="section-title">Follow the Flavor</h2>
+    <div class="social-feed">
+      <div class="social-post"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Food"><i class="fab fa-instagram"></i></div>
+      <div class="social-post"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Food"><i class="fab fa-instagram"></i></div>
+      <div class="social-post"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Food"><i class="fab fa-instagram"></i></div>
+      <div class="social-post"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Food"><i class="fab fa-instagram"></i></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div>
+        <div class="footer-logo">Immersive Culinary</div>
+        <p style="margin-top:10px;">Where taste becomes an experience.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Explore</h4>
+        <a href="#home">Home</a>
+        <a href="#ingredients">Ingredients</a>
+        <a href="#menu">Menu</a>
+        <a href="#reservation">Reservations</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="footer-links">
+        <h4>Hours</h4>
+        <p>Mon–Thu: 5pm – 10pm</p>
+        <p>Fri–Sat: 5pm – 11pm</p>
+        <p>Sun: Closed</p>
+      </div>
+      <div class="newsletter">
+        <h4>Newsletter</h4>
+        <input type="email" placeholder="Your email">
+        <button class="btn" style="padding:10px;">Subscribe</button>
+      </div>
+    </div>
+    <div class="copyright">
+      &copy; 2026 Immersive Culinary Experience. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    // Hide intro overlay after 2 seconds
+    setTimeout(() => {
+      document.getElementById('intro-overlay').classList.add('hidden');
+    }, 2500);
+
+    // Floating nav visibility on scroll
+    const floatingNav = document.getElementById('floating-nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 200) {
+        floatingNav.classList.add('visible');
+      } else {
+        floatingNav.classList.remove('visible');
+      }
+    });
+
+    // Smooth scroll for nav icons
+    document.querySelectorAll('.nav-icon').forEach(icon => {
+      icon.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('data-target');
+        const targetSection = document.getElementById(targetId);
+        if (targetSection) {
+          targetSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Populate menu items dynamically
+    const dishes = [
+      { name: 'Burrata & Heirloom Tomatoes', category: 'beginnings', description: 'Creamy burrata with basil, aged balsamic.', price: 18, img: 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+      { name: 'Wild Salmon Citrus', category: 'mains', description: 'Norwegian salmon with blood orange glaze, fennel.', price: 34, img: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+      { name: 'Truffle Risotto', category: 'mains', description: 'Arborio rice, black truffle, parmesan foam.', price: 29, img: 'https://images.unsplash.com/photo-1633964913295-ceb43826a07f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+      { name: 'Panna Cotta', category: 'desserts', description: 'Vanilla bean panna cotta, berry compote.', price: 12, img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+      { name: 'Beef Tartare', category: 'beginnings', description: 'Hand-cut filet, quail yolk, toasted sourdough.', price: 22, img: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+      { name: 'Dark Chocolate Soufflé', category: 'desserts', description: 'Warm soufflé, vanilla ice cream.', price: 14, img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    function renderDishes(category = 'all') {
+      const grid = document.getElementById('dishes-grid');
+      grid.innerHTML = '';
+      const filtered = category === 'all' ? dishes : dishes.filter(d => d.category === category);
+      filtered.forEach(dish => {
+        const card = document.createElement('div');
+        card.className = 'dish-card';
+        card.innerHTML = `
+          <img src="${dish.img}" alt="${dish.name}">
+          <div class="dish-details">
+            <h4>${dish.name}</h4>
+            <p>${dish.description}</p>
+            <span class="price">$${dish.price}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    renderDishes();
+
+    // Category filter buttons
+    const categoryBtns = document.querySelectorAll('.category-btn');
+    categoryBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        categoryBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const cat = this.getAttribute('data-category');
+        renderDishes(cat);
+      });
+    });
+
+    // Reservation form submission (prevent default and show alert)
+    document.getElementById('reservationForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('Thank you! Your reservation request has been received. We will confirm shortly.');
+    });
+
+    // Newsletter button (simple alert)
+    document.querySelector('.newsletter .btn').addEventListener('click', function() {
+      const email = document.querySelector('.newsletter input').value;
+      if (email) {
+        alert(`Thanks for subscribing with ${email}!`);
+      } else {
+        alert('Please enter an email address.');
+      }
+    });
+  </script>
+</body>
+</html>
